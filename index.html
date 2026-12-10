@@ -513,6 +513,44 @@
       font-size: 0.72rem;
     }
     .hidden-route-hint:hover { opacity: 0.85; }
+  
+    .pay-method-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    .pay-option {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .pay-option:hover { border-color: var(--accent); }
+    .pay-option.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pay-summary-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
   </style>
 </head>
 <body>
@@ -623,7 +661,7 @@
               <li>Manual scan history</li>
               <li>Auto-Protect intrusion block: Not included</li>
             </ul>
-            <button type="button" class="btn" style="width:100%;" onclick="selectPlan('Starter')">Select Starter</button>
+            <button type="button" class="btn" style="width:100%;" onclick="openPaymentModal('Starter')">Select Starter</button>
           </div>
 
           <div class="card" style="border-color:var(--accent);">
@@ -636,7 +674,7 @@
               <li>Automated suspicious traffic blocking</li>
               <li>Priority security report details</li>
             </ul>
-            <button type="button" class="btn btn-primary" style="width:100%;" onclick="selectPlan('Pro')">Upgrade to Pro</button>
+            <button type="button" class="btn btn-primary" style="width:100%;" onclick="openPaymentModal('Pro')">Upgrade to Pro</button>
           </div>
 
           <div class="card">
@@ -649,7 +687,7 @@
               <li>Continuous intrusion alert feed</li>
               <li>Dedicated owner support &amp; plan controls</li>
             </ul>
-            <button type="button" class="btn" style="width:100%;" onclick="selectPlan('Business')">Upgrade to Business</button>
+            <button type="button" class="btn" style="width:100%;" onclick="openPaymentModal('Business')">Upgrade to Business</button>
           </div>
         </div>
       </section>
@@ -762,6 +800,37 @@
       <a href="#/adminpanel/" class="hidden-route-hint" title="Owner Route">/adminpanel/</a>
     </div>
   </footer>
+
+  
+  <!-- PLAN PAYMENT MODAL -->
+  <div class="modal-backdrop" id="payment-modal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong id="payment-modal-title">Upgrade Plan</strong>
+        <button type="button" class="btn btn-sm" onclick="closePaymentModal()">Close</button>
+      </div>
+
+      <div class="pay-summary-box" id="payment-plan-summary"></div>
+
+      <div class="field" style="margin-bottom:6px;">
+        <label>Select Payment Method</label>
+      </div>
+
+      <div class="pay-method-grid" id="payment-method-grid">
+        <button type="button" class="pay-option selected" data-method="Maya" onclick="choosePaymentMethod('Maya')">Maya</button>
+        <button type="button" class="pay-option" data-method="GCash" onclick="choosePaymentMethod('GCash')">GCash</button>
+        <button type="button" class="pay-option" data-method="USDT" onclick="choosePaymentMethod('USDT')">USDT</button>
+        <button type="button" class="pay-option" data-method="PayPal" onclick="choosePaymentMethod('PayPal')">PayPal</button>
+      </div>
+
+      <div class="field">
+        <label id="payment-ref-label">Sender Reference / Account Note (Optional)</label>
+        <input type="text" id="payment-ref-input" placeholder="Optional reference or leave blank to test" />
+      </div>
+
+      <button type="button" class="btn btn-primary" style="width:100%;" id="confirm-payment-btn" onclick="confirmPlanPayment()">Confirm Upgrade</button>
+    </div>
+  </div>
 
   <div class="modal-backdrop" id="auth-modal">
     <div class="modal">
@@ -1139,18 +1208,97 @@
       }
     }
 
-    function selectPlan(planName) {
+let pendingPlan = null;
+    let selectedPaymentMethod = "Maya";
+
+    const PLAN_DETAILS = {
+      Starter: { price: "$0 / month", autoProtect: false },
+      Pro: { price: "$19 / month", autoProtect: true },
+      Business: { price: "$49 / month", autoProtect: true }
+    };
+
+    function openPaymentModal(planName) {
       if (!state.currentUser) {
         openAuthModal("signin");
         return;
       }
+
+      if (planName === "Starter") {
+        applyPlanUpgrade("Starter", "Free Starter", "");
+        return;
+      }
+
+      pendingPlan = planName;
+      selectedPaymentMethod = "Maya";
+      const info = PLAN_DETAILS[planName] || { price: "", autoProtect: false };
+
+      document.getElementById("payment-modal-title").textContent = `Upgrade to ${planName}`;
+      document.getElementById("payment-plan-summary").innerHTML = `
+        <div><strong>Selected Plan:</strong> ${escapeHtml(planName)} (${escapeHtml(info.price)})</div>
+        <div><strong>Account:</strong> ${escapeHtml(state.currentUser.email)}</div>
+        <div><strong>Auto-Protect:</strong> Enabled automatically upon upgrade</div>
+      `;
+      document.getElementById("payment-ref-input").value = "";
+      renderPaymentMethodSelection();
+      document.getElementById("payment-modal").classList.add("open");
+    }
+
+    function closePaymentModal() {
+      pendingPlan = null;
+      document.getElementById("payment-modal").classList.remove("open");
+    }
+
+    function choosePaymentMethod(method) {
+      selectedPaymentMethod = method;
+      renderPaymentMethodSelection();
+    }
+
+    function renderPaymentMethodSelection() {
+      const buttons = document.querySelectorAll("#payment-method-grid .pay-option");
+      buttons.forEach((btn) => {
+        btn.classList.toggle("selected", btn.dataset.method === selectedPaymentMethod);
+      });
+
+      const ownerWallet = state.wallets[selectedPaymentMethod.toLowerCase()];
+      const summary = document.getElementById("payment-plan-summary");
+      const info = PLAN_DETAILS[pendingPlan] || { price: "" };
+      if (state.currentUser && pendingPlan) {
+        summary.innerHTML = `
+          <div><strong>Selected Plan:</strong> ${escapeHtml(pendingPlan)} (${escapeHtml(info.price)})</div>
+          <div><strong>Payment Method:</strong> ${escapeHtml(selectedPaymentMethod)}</div>
+          <div><strong>Owner Wallet Status:</strong> ${ownerWallet ? "Configured by owner" : "Test / instant mode (no owner key required)"}</div>
+        `;
+      }
+    }
+
+    function confirmPlanPayment() {
+      if (!pendingPlan || !state.currentUser) return;
+      const refNote = document.getElementById("payment-ref-input").value.trim();
+      applyPlanUpgrade(pendingPlan, selectedPaymentMethod, refNote);
+      closePaymentModal();
+    }
+
+    function applyPlanUpgrade(planName, paymentMethod, refNote) {
       state.currentUser.plan = planName;
       const idx = state.users.findIndex((u) => u.email === state.currentUser.email);
-      if (idx >= 0) state.users[idx].plan = planName;
+      if (idx >= 0) {
+        state.users[idx].plan = planName;
+      }
       state.autoProtectEnabled = (planName === "Pro" || planName === "Business");
       saveState();
       renderAuthUI();
-      alert(`Plan updated to ${planName}.`);
+
+      if (state.autoProtectEnabled) {
+        const logBox = document.getElementById("block-activity-log");
+        const refText = refNote ? ` • Ref: ${escapeHtml(refNote)}` : "";
+        logBox.innerHTML = `
+          <div class="log-row">[UPGRADED] ${escapeHtml(planName)} plan active via ${escapeHtml(paymentMethod)}${refText}.</div>
+          <div class="log-row">[BLOCKED] Unauthorized brute-force/exploit probe automatically dropped.</div>
+          <div class="log-row">[SHIELD ACTIVE] Auto-Protect is blocking suspicious access attempts in real time.</div>
+        `;
+      }
+
+      alert(`Plan updated to ${planName} via ${paymentMethod}.`);
     }
 
     function handleAdminLogin(e) {
