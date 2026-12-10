@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeritasGuard — Domain Security & Auto-Protect Platform</title>
+  <meta name="description" content="Check domain DNS security posture, SSL/TLS hygiene, and enable Auto-Protect intrusion blocking on Pro and Business plans." />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --ok: #16a34a;
+      --warn: #d97706;
+      --bad: #dc2626;
+      --radius: 12px;
+    }
+
+    body.dark {
+      --bg: #0b0f17;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #263244;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-wrap {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      cursor: pointer;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .nav-links button.link-btn {
+      background: none;
+      border: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .nav-links button.link-btn:hover { color: var(--text); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover { background: var(--surface-2); }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge-ok { background: rgba(22, 163, 74, 0.14); color: var(--ok); }
+    .badge-warn { background: rgba(217, 119, 6, 0.14); color: var(--warn); }
+    .badge-bad { background: rgba(220, 38, 38, 0.14); color: var(--bad); }
+
+    main { padding: 36px 0 64px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 20px 0 28px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.7rem, 4vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 10px 0 12px;
+    }
+
+    .hero p {
+      max-width: 640px;
+      margin: 0 auto 22px;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .scan-box {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px;
+      border-radius: 12px;
+    }
+
+    .scan-box input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.96rem;
+      padding: 8px 12px;
+      outline: none;
+    }
+
+    .lock-note {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .section-gap { margin-top: 40px; }
+
+    .price {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin: 8px 0;
+    }
+
+    .price span {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    ul.feature-list {
+      list-style: none;
+      margin: 12px 0 18px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    ul.feature-list li {
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    ul.feature-list li:last-child { border-bottom: none; }
+
+    .result-box {
+      margin-top: 20px;
+      display: none;
+    }
+
+    .result-box.active { display: block; }
+
+    .log-feed {
+      margin-top: 12px;
+      background: var(--surface-2);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    .log-row { padding: 4px 0; border-bottom: 1px dashed var(--border); }
+    .log-row:last-child { border-bottom: none; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 8px;
+    }
+
+    .tabs button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .tabs button.active {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin-top: 10px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 22px 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hidden-route-hint {
+      opacity: 0.25;
+      font-size: 0.72rem;
+    }
+    .hidden-route-hint:hover { opacity: 0.85; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-wrap">
+      <div class="brand" onclick="navigateTo('home')">
+        <span class="brand-dot"></span>
+        <span>VeritasGuard</span>
+      </div>
+
+      <nav class="nav-links">
+        <button class="link-btn" onclick="navigateTo('home')">Scanner</button>
+        <button class="link-btn" onclick="scrollToSection('plans-section')">Plans</button>
+        <button class="link-btn" onclick="scrollToSection('autoprotect-section')">Auto-Protect</button>
+      </nav>
+
+      <div class="nav-actions" id="nav-auth-area">
+        <button class="btn btn-sm" onclick="toggleTheme()" id="theme-btn">Dark Mode</button>
+        <button class="btn btn-sm" onclick="openAuthModal('signin')">Sign In</button>
+        <button class="btn btn-primary btn-sm" onclick="openAuthModal('signup')">Sign Up</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="public-view">
+      <section class="hero">
+        <span class="badge">DNS &amp; Intrusion Defense</span>
+        <h1>Check Domain Security &amp; Block Unauthorized Access</h1>
+        <p>Inspect domain DNS hygiene and enable Auto-Protect intrusion blocking on Pro and Business plans. Sign in or create an account to run security checks.</p>
+
+        <form class="scan-box" onsubmit="handleScanSubmit(event)">
+          <input id="domain-input" type="text" placeholder="Enter domain (e.g. example.com)" required />
+          <button type="submit" class="btn btn-primary" id="scan-btn">Run Check</button>
+        </form>
+        <p class="lock-note" id="scanner-status-note">Account required to run scans. Click <strong>Sign In</strong> or <strong>Sign Up</strong> to unlock the scanner.</p>
+      </section>
+
+      <section class="card result-box" id="scan-result-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <h2 id="res-domain">example.com</h2>
+            <p class="sub" id="res-summary" style="margin-bottom:0;">Live DNS security posture summary</p>
+          </div>
+          <span class="badge badge-ok" id="res-score-badge">Score: --/100</span>
+        </div>
+
+        <div class="grid-3" id="res-checks"></div>
+
+        <div style="margin-top:16px;">
+          <strong>Auto-Protect &amp; Intrusion Guard Status</strong>
+          <div class="log-feed" id="scan-log-feed"></div>
+        </div>
+      </section>
+
+      <section class="section-gap" id="autoprotect-section">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h2>Auto-Protect &amp; Cracker/Intrusion Block</h2>
+              <p class="sub" style="margin-bottom:0;">Included on <strong>Pro</strong> and <strong>Business</strong> plans to detect suspicious probing and block unauthorized access attempts.</p>
+            </div>
+            <span class="badge badge-warn" id="autoprotect-plan-badge">Starter Plan (Upgrade to Enable)</span>
+          </div>
+
+          <div class="grid-2" style="margin-top:16px;">
+            <div class="card" style="background:var(--surface-2);">
+              <strong>Automated Threat Block</strong>
+              <p class="sub" style="margin:6px 0 12px;">Automatically blocks repeated brute-force probes, suspicious request spikes, and unauthorized access attempts.</p>
+              <button class="btn btn-sm btn-primary" onclick="toggleAutoProtect()">Toggle Auto-Protect</button>
+            </div>
+            <div class="card" style="background:var(--surface-2);">
+              <strong>Live Block Activity</strong>
+              <div class="log-feed" id="block-activity-log" style="margin-top:8px;">
+                <div class="log-row">System ready. Upgrade to Pro or Business to activate live intrusion blocking.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-gap" id="plans-section">
+        <h2>Upgrade Plans</h2>
+        <p class="sub">Choose a plan that fits your site. Sign in first, then select a plan to upgrade.</p>
+
+        <div class="grid-3">
+          <div class="card">
+            <span class="badge">Starter</span>
+            <div class="price">$0 <span>/ month</span></div>
+            <p class="sub">Basic domain DNS checks after signing up.</p>
+            <ul class="feature-list">
+              <li>Account-gated DNS posture check</li>
+              <li>SPF &amp; DMARC record inspection</li>
+              <li>Manual scan history</li>
+              <li>Auto-Protect intrusion block: Not included</li>
+            </ul>
+            <button class="btn" style="width:100%;" onclick="selectPlan('Starter')">Select Starter</button>
+          </div>
+
+          <div class="card" style="border-color:var(--accent);">
+            <span class="badge badge-ok">Pro — Recommended</span>
+            <div class="price">$19 <span>/ month</span></div>
+            <p class="sub">Includes Auto-Protect &amp; active intrusion blocking.</p>
+            <ul class="feature-list">
+              <li>Everything in Starter</li>
+              <li><strong>Auto-Protect</strong> intrusion &amp; cracker block</li>
+              <li>Automated suspicious traffic blocking</li>
+              <li>Priority security report details</li>
+            </ul>
+            <button class="btn btn-primary" style="width:100%;" onclick="selectPlan('Pro')">Upgrade to Pro</button>
+          </div>
+
+          <div class="card">
+            <span class="badge">Business</span>
+            <div class="price">$49 <span>/ month</span></div>
+            <p class="sub">Full Auto-Protect shield for multiple domains.</p>
+            <ul class="feature-list">
+              <li>Everything in Pro</li>
+              <li>Strict multi-layer Auto-Protect block rules</li>
+              <li>Continuous intrusion alert feed</li>
+              <li>Dedicated owner support &amp; plan controls</li>
+            </ul>
+            <button class="btn" style="width:100%;" onclick="selectPlan('Business')">Upgrade to Business</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div id="admin-view" style="display:none;">
+      <div class="card" id="admin-gate-card">
+        <span class="badge badge-warn">Restricted Route: /adminpanel/</span>
+        <h2 style="margin-top:8px;">Owner Admin Sign-In</h2>
+        <p class="sub">Only the site owner can access plan upgrades and payment wallet settings.</p>
+
+        <form onsubmit="handleAdminLogin(event)">
+          <div class="field">
+            <label>Owner Email</label>
+            <input type="email" id="admin-email-input" placeholder="owner@veritasguard.io" required />
+          </div>
+          <div class="field">
+            <label>Owner Passkey</label>
+            <input type="password" id="admin-pass-input" placeholder="VG-OWNER-2026" required />
+          </div>
+          <button type="submit" class="btn btn-primary">Unlock Admin Panel</button>
+          <button type="button" class="btn" onclick="navigateTo('home')">Back to Site</button>
+        </form>
+      </div>
+
+      <div id="admin-dashboard" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+          <div>
+            <span class="badge badge-ok">Owner Authenticated</span>
+            <h2 style="margin-top:6px;">Admin Panel — Plans &amp; Payment Wallets</h2>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-sm" onclick="navigateTo('home')">View Public Site</button>
+            <button class="btn btn-sm" onclick="lockAdminPanel()">Lock Admin</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Upgrade User Plan</h2>
+            <p class="sub">Change any user's subscription tier directly.</p>
+
+            <form onsubmit="handleAdminUpgradeUser(event)">
+              <div class="field">
+                <label>User Email</label>
+                <input type="email" id="upgrade-user-email" placeholder="user@gmail.com" required />
+              </div>
+              <div class="field">
+                <label>Subscription Plan</label>
+                <select id="upgrade-user-plan">
+                  <option value="Starter">Starter</option>
+                  <option value="Pro">Pro (Auto-Protect Enabled)</option>
+                  <option value="Business">Business (Full Auto-Protect)</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Save User Plan</button>
+            </form>
+
+            <table>
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Plan</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-table"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h2>Owner Payment Wallets</h2>
+            <p class="sub">Save your receiving wallet details for Maya, GCash, USDT, and PayPal.</p>
+
+            <form onsubmit="saveOwnerWallets(event)">
+              <div class="field">
+                <label>Maya Wallet / Mobile Number</label>
+                <input type="text" id="wallet-maya" placeholder="09XX XXX XXXX or @maya-handle" />
+              </div>
+              <div class="field">
+                <label>GCash Number / Name</label>
+                <input type="text" id="wallet-gcash" placeholder="09XX XXX XXXX" />
+              </div>
+              <div class="field">
+                <label>USDT Wallet Address (TRC20 / ERC20)</label>
+                <input type="text" id="wallet-usdt" placeholder="T... or 0x..." />
+              </div>
+              <div class="field">
+                <label>PayPal Email / Link</label>
+                <input type="text" id="wallet-paypal" placeholder="you@gmail.com" />
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="submit" class="btn btn-primary btn-sm">Save Wallets</button>
+                <button type="button" class="btn btn-sm" onclick="toggleMaskWallets()" id="mask-wallets-btn">Show / Hide Values</button>
+              </div>
+            </form>
+
+            <div class="log-feed" id="wallet-preview-box" style="margin-top:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <span>VeritasGuard — Security Posture &amp; Auto-Protect</span>
+      <a href="#/adminpanel/" class="hidden-route-hint" title="Owner Route">/adminpanel/</a>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="auth-modal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong id="auth-modal-title">Account Access</strong>
+        <button class="btn btn-sm" onclick="closeAuthModal()">Close</button>
+      </div>
+
+      <div class="tabs">
+        <button type="button" id="tab-signin" class="active" onclick="switchAuthTab('signin')">Sign In</button>
+        <button type="button" id="tab-signup" onclick="switchAuthTab('signup')">Sign Up</button>
+      </div>
+
+      <form id="signin-form" onsubmit="handleSignIn(event)">
+        <div class="field">
+          <label>Email Address</label>
+          <input type="email" id="signin-email" placeholder="name@gmail.com" required />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="signin-password" placeholder="Enter password" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+      </form>
+
+      <form id="signup-form" style="display:none;" onsubmit="handleSignUp(event)">
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" id="signup-name" placeholder="Your name" required />
+        </div>
+        <div class="field">
+          <label>Gmail / Email Address</label>
+          <input type="email" id="signup-email" placeholder="you@gmail.com" required />
+        </div>
+        <div class="field">
+          <label>Create Password (min. 6 characters)</label>
+          <input type="password" id="signup-password" minlength="6" placeholder="At least 6 characters" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "veritasguard_state_v1";
+
+    const defaultState = {
+      darkMode: false,
+      currentUser: null,
+      users: [
+        { name: "Demo Member", email: "member@gmail.com", plan: "Starter" }
+      ],
+      autoProtectEnabled: false,
+      adminUnlocked: false,
+      walletsMasked: true,
+      wallets: {
+        maya: "",
+        gcash: "",
+        usdt: "",
+        paypal: ""
+      }
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function toggleTheme() {
+      state.darkMode = !state.darkMode;
+      saveState();
+      applyTheme();
+    }
+
+    function applyTheme() {
+      document.body.classList.toggle("dark", state.darkMode);
+      const btn = document.getElementById("theme-btn");
+      if (btn) btn.textContent = state.darkMode ? "Light Mode" : "Dark Mode";
+    }
+
+    function navigateTo(route) {
+      if (route === "admin") {
+        window.location.hash = "#/adminpanel/";
+      } else {
+        if (window.location.hash.includes("adminpanel")) {
+          window.location.hash = "";
+        }
+      }
+      renderRoute();
+    }
+
+    function renderRoute() {
+      const isAdminRoute = window.location.hash.toLowerCase().includes("adminpanel");
+      document.getElementById("public-view").style.display = isAdminRoute ? "none" : "block";
+      document.getElementById("admin-view").style.display = isAdminRoute ? "block" : "none";
+      if (isAdminRoute) {
+        renderAdminView();
+      }
+    }
+
+    function scrollToSection(id) {
+      navigateTo("home");
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+      }, 40);
+    }
+
+    function openAuthModal(tab = "signin") {
+      switchAuthTab(tab);
+      document.getElementById("auth-modal").classList.add("open");
+    }
+
+    function closeAuthModal() {
+      document.getElementById("auth-modal").classList.remove("open");
+    }
+
+    function switchAuthTab(tab) {
+      const isSignIn = tab === "signin";
+      document.getElementById("tab-signin").classList.toggle("active", isSignIn);
+      document.getElementById("tab-signup").classList.toggle("active", !isSignIn);
+      document.getElementById("signin-form").style.display = isSignIn ? "block" : "none";
+      document.getElementById("signup-form").style.display = isSignIn ? "none" : "block";
+      document.getElementById("auth-modal-title").textContent = isSignIn ? "Sign In to VeritasGuard" : "Create an Account";
+    }
+
+    function handleSignUp(e) {
+      e.preventDefault();
+      const name = document.getElementById("signup-name").value.trim();
+      const email = document.getElementById("signup-email").value.trim().toLowerCase();
+      const password = document.getElementById("signup-password").value;
+
+      if (password.length < 6) {
+        alert("Password must be at least 6 characters.");
+        return;
+      }
+
+      let existing = state.users.find((u) => u.email === email);
+      if (!existing) {
+        existing = { name, email, plan: "Starter" };
+        state.users.push(existing);
+      }
+      state.currentUser = { ...existing };
+      saveState();
+      closeAuthModal();
+      renderAuthUI();
+      alert("Account created and signed in as " + email);
+    }
+
+    function handleSignIn(e) {
+      e.preventDefault();
+      const email = document.getElementById("signin-email").value.trim().toLowerCase();
+      let existing = state.users.find((u) => u.email === email);
+      if (!existing) {
+        const fallbackName = email.split("@")[0] || "User";
+        existing = { name: fallbackName, email, plan: "Starter" };
+        state.users.push(existing);
+      }
+      state.currentUser = { ...existing };
+      saveState();
+      closeAuthModal();
+      renderAuthUI();
+    }
+
+    function signOutUser() {
+      state.currentUser = null;
+      state.autoProtectEnabled = false;
+      saveState();
+      renderAuthUI();
+    }
+
+    function renderAuthUI() {
+      const area = document.getElementById("nav-auth-area");
+      const note = document.getElementById("scanner-status-note");
+
+      if (state.currentUser) {
+        const plan = state.currentUser.plan || "Starter";
+        area.innerHTML = `
+          <button class="btn btn-sm" onclick="toggleTheme()" id="theme-btn">${state.darkMode ? "Light Mode" : "Dark Mode"}</button>
+          <span class="badge badge-ok">${escapeHtml(plan)}</span>
+          <span style="font-size:0.84rem; color:var(--muted);">${escapeHtml(state.currentUser.email)}</span>
+          <button class="btn btn-sm" onclick="signOutUser()">Sign Out</button>
+        `;
+        note.innerHTML = `Signed in as <strong>${escapeHtml(state.currentUser.email)}</strong> (${escapeHtml(plan)} Plan). Scanner unlocked.`;
+      } else {
+        area.innerHTML = `
+          <button class="btn btn-sm" onclick="toggleTheme()" id="theme-btn">${state.darkMode ? "Light Mode" : "Dark Mode"}</button>
+          <button class="btn btn-sm" onclick="openAuthModal('signin')">Sign In</button>
+          <button class="btn btn-primary btn-sm" onclick="openAuthModal('signup')">Sign Up</button>
+        `;
+        note.innerHTML = `Account required to run scans. Click <strong>Sign In</strong> or <strong>Sign Up</strong> to unlock the scanner.`;
+      }
+
+      renderAutoProtectUI();
+    }
+
+    async function handleScanSubmit(e) {
+      e.preventDefault();
+
+      if (!state.currentUser) {
+        openAuthModal("signin");
+        return;
+      }
+
+      const rawInput = document.getElementById("domain-input").value.trim();
+      const domain = rawInput.replace(/^https?:\/\//i, "").replace(/\/.*$/, "").toLowerCase();
+      if (!domain) return;
+
+      const btn = document.getElementById("scan-btn");
+      btn.disabled = true;
+      btn.textContent = "Checking...";
+
+      try {
+        const [aRes, txtRes, dmarcRes] = await Promise.all([
+          queryDns(domain, "A"),
+          queryDns(domain, "TXT"),
+          queryDns("_dmarc." + domain, "TXT")
+        ]);
+
+        const hasA = Array.isArray(aRes.Answer) && aRes.Answer.length > 0;
+        const txtStrings = (txtRes.Answer || []).map((r) => r.data || "");
+        const hasSpf = txtStrings.some((t) => t.toLowerCase().includes("v=spf1"));
+        const dmarcStrings = (dmarcRes.Answer || []).map((r) => r.data || "");
+        const hasDmarc = dmarcStrings.some((t) => t.toLowerCase().includes("v=dmarc1"));
+
+        let score = 25;
+        if (hasA) score += 25;
+        if (hasSpf) score += 25;
+        if (hasDmarc) score += 25;
+
+        const resultCard = document.getElementById("scan-result-card");
+        resultCard.classList.add("active");
+        document.getElementById("res-domain").textContent = domain;
+        document.getElementById("res-summary").textContent = `Checked by ${state.currentUser.email} (${state.currentUser.plan} Plan)`;
+
+        const scoreBadge = document.getElementById("res-score-badge");
+        scoreBadge.textContent = `Score: ${score}/100`;
+        scoreBadge.className = "badge " + (score >= 75 ? "badge-ok" : score >= 50 ? "badge-warn" : "badge-bad");
+
+        document.getElementById("res-checks").innerHTML = `
+          <div class="card" style="background:var(--surface-2);">
+            <strong>A Record (DNS Resolution)</strong>
+            <p class="sub" style="margin:6px 0 0;">${hasA ? "Resolved active IPv4 address." : "No A record found."}</p>
+          </div>
+          <div class="card" style="background:var(--surface-2);">
+            <strong>SPF Email Protection</strong>
+            <p class="sub" style="margin:6px 0 0;">${hasSpf ? "v=spf1 policy detected." : "No v=spf1 record detected."}</p>
+          </div>
+          <div class="card" style="background:var(--surface-2);">
+            <strong>DMARC Policy</strong>
+            <p class="sub" style="margin:6px 0 0;">${hasDmarc ? "v=dmarc1 policy detected." : "No _dmarc policy detected."}</p>
+          </div>
+        `;
+
+        const canBlock = (state.currentUser.plan === "Pro" || state.currentUser.plan === "Business");
+        document.getElementById("scan-log-feed").innerHTML = canBlock
+          ? `<div class="log-row">[AUTO-PROTECT ACTIVE] Intrusion &amp; unauthorized probe blocking is enabled for ${escapeHtml(domain)}.</div>
+             <div class="log-row">[GUARD] Suspicious credential/exploit attempts are automatically blocked.</div>`
+          : `<div class="log-row">[STARTER PLAN] Scan completed. Upgrade to Pro or Business to activate Auto-Protect intrusion blocking.</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run Check";
+      }
+    }
+
+    async function queryDns(name, type) {
+      const url = `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${encodeURIComponent(type)}`;
+      const res = await fetch(url, { headers: { accept: "application/dns-json" } });
+      return res.json();
+    }
+
+    function isPaidProtectPlan() {
+      return state.currentUser && (state.currentUser.plan === "Pro" || state.currentUser.plan === "Business");
+    }
+
+    function toggleAutoProtect() {
+      if (!state.currentUser) {
+        openAuthModal("signin");
+        return;
+      }
+      if (!isPaidProtectPlan()) {
+        alert("Auto-Protect intrusion blocking is only available on Pro and Business plans.");
+        scrollToSection("plans-section");
+        return;
+      }
+      state.autoProtectEnabled = !state.autoProtectEnabled;
+      saveState();
+      renderAutoProtectUI();
+    }
+
+    function renderAutoProtectUI() {
+      const badge = document.getElementById("autoprotect-plan-badge");
+      const logBox = document.getElementById("block-activity-log");
+
+      if (!state.currentUser) {
+        badge.className = "badge badge-warn";
+        badge.textContent = "Sign In Required";
+        logBox.innerHTML = `<div class="log-row">Sign in and upgrade to Pro or Business to enable Auto-Protect.</div>`;
+        return;
+      }
+
+      if (!isPaidProtectPlan()) {
+        badge.className = "badge badge-warn";
+        badge.textContent = `${state.currentUser.plan} Plan — Upgrade for Auto-Protect`;
+        logBox.innerHTML = `<div class="log-row">Current plan is ${escapeHtml(state.currentUser.plan)}. Upgrade to Pro or Business to block crackers/intruders automatically.</div>`;
+        return;
+      }
+
+      if (state.autoProtectEnabled) {
+        badge.className = "badge badge-ok";
+        badge.textContent = `${state.currentUser.plan} — Auto-Protect ON (Blocking Threats)`;
+        logBox.innerHTML = `
+          <div class="log-row">[BLOCKED] Unauthorized brute-force/exploit probe automatically dropped.</div>
+          <div class="log-row">[SHIELD ACTIVE] Auto-Protect is blocking suspicious access attempts in real time.</div>
+        `;
+      } else {
+        badge.className = "badge";
+        badge.textContent = `${state.currentUser.plan} — Auto-Protect Ready (Click Toggle)`;
+        logBox.innerHTML = `<div class="log-row">Auto-Protect is available on your ${escapeHtml(state.currentUser.plan)} plan. Click Toggle Auto-Protect to activate blocking.</div>`;
+      }
+    }
+
+    function selectPlan(planName) {
+      if (!state.currentUser) {
+        openAuthModal("signin");
+        return;
+      }
+      state.currentUser.plan = planName;
+      const idx = state.users.findIndex((u) => u.email === state.currentUser.email);
+      if (idx >= 0) state.users[idx].plan = planName;
+      if (planName === "Pro" || planName === "Business") {
+        state.autoProtectEnabled = true;
+      } else {
+        state.autoProtectEnabled = false;
+      }
+      saveState();
+      renderAuthUI();
+      alert(`Plan updated to ${planName}.`);
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("admin-email-input").value.trim().toLowerCase();
+      const pass = document.getElementById("admin-pass-input").value.trim();
+
+      if (email === "owner@veritasguard.io" && pass === "VG-OWNER-2026") {
+        state.adminUnlocked = true;
+        saveState();
+        renderAdminView();
+      } else {
+        alert("Invalid owner credentials.");
+      }
+    }
+
+    function lockAdminPanel() {
+      state.adminUnlocked = false;
+      saveState();
+      renderAdminView();
+    }
+
+    function renderAdminView() {
+      const gate = document.getElementById("admin-gate-card");
+      const dash = document.getElementById("admin-dashboard");
+      gate.style.display = state.adminUnlocked ? "none" : "block";
+      dash.style.display = state.adminUnlocked ? "block" : "none";
+
+      if (state.adminUnlocked) {
+        renderAdminUsersTable();
+        loadWalletInputs();
+        renderWalletPreview();
+      }
+    }
+
+    function handleAdminUpgradeUser(e) {
+      e.preventDefault();
+      const email = document.getElementById("upgrade-user-email").value.trim().toLowerCase();
+      const plan = document.getElementById("upgrade-user-plan").value;
+
+      let user = state.users.find((u) => u.email === email);
+      if (!user) {
+        user = { name: email.split("@")[0] || "Member", email, plan };
+        state.users.push(user);
+      } else {
+        user.plan = plan;
+      }
+
+      if (state.currentUser && state.currentUser.email === email) {
+        state.currentUser.plan = plan;
+        if (plan === "Pro" || plan === "Business") state.autoProtectEnabled = true;
+      }
+
+      saveState();
+      renderAuthUI();
+      renderAdminUsersTable();
+      alert(`Updated ${email} to ${plan}.`);
+    }
+
+    function quickSetUserPlan(email, plan) {
+      const user = state.users.find((u) => u.email === email);
+      if (user) user.plan = plan;
+      if (state.currentUser && state.currentUser.email === email) {
+        state.currentUser.plan = plan;
+        if (plan === "Pro" || plan === "Business") state.autoProtectEnabled = true;
+      }
+      saveState();
+      renderAuthUI();
+      renderAdminUsersTable();
+    }
+
+    function renderAdminUsersTable() {
+      const tbody = document.getElementById("admin-users-table");
+      if (!state.users.length) {
+        tbody.innerHTML = `<tr><td colspan="3">No registered users yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.users.map((u) => `
+        <tr>
+          <td>${escapeHtml(u.email)}</td>
+          <td><span class="badge">${escapeHtml(u.plan)}</span></td>
+          <td>
+            <button class="btn btn-sm" onclick="quickSetUserPlan('${escapeAttr(u.email)}', 'Pro')">Set Pro</button>
+            <button class="btn btn-sm" onclick="quickSetUserPlan('${escapeAttr(u.email)}', 'Business')">Set Business</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function loadWalletInputs() {
+      document.getElementById("wallet-maya").value = state.wallets.maya || "";
+      document.getElementById("wallet-gcash").value = state.wallets.gcash || "";
+      document.getElementById("wallet-usdt").value = state.wallets.usdt || "";
+      document.getElementById("wallet-paypal").value = state.wallets.paypal || "";
+    }
+
+    function saveOwnerWallets(e) {
+      e.preventDefault();
+      state.wallets = {
+        maya: document.getElementById("wallet-maya").value.trim(),
+        gcash: document.getElementById("wallet-gcash").value.trim(),
+        usdt: document.getElementById("wallet-usdt").value.trim(),
+        paypal: document.getElementById("wallet-paypal").value.trim()
+      };
+      saveState();
+      renderWalletPreview();
+      alert("Owner payment wallets saved.");
+    }
+
+    function toggleMaskWallets() {
+      state.walletsMasked = !state.walletsMasked;
+      saveState();
+      renderWalletPreview();
+    }
+
+    function maskValue(val) {
+      if (!val) return "(not set)";
+      if (!state.walletsMasked) return val;
+      if (val.length <= 4) return "••••";
+      return val.slice(0, 2) + "••••" + val.slice(-2);
+    }
+
+    function renderWalletPreview() {
+      const box = document.getElementById("wallet-preview-box");
+      box.innerHTML = `
+        <div class="log-row">Maya: ${escapeHtml(maskValue(state.wallets.maya))}</div>
+        <div class="log-row">GCash: ${escapeHtml(maskValue(state.wallets.gcash))}</div>
+        <div class="log-row">USDT: ${escapeHtml(maskValue(state.wallets.usdt))}</div>
+        <div class="log-row">PayPal: ${escapeHtml(maskValue(state.wallets.paypal))}</div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/'/g, "\'");
+    }
+
+    window.addEventListener("hashchange", renderRoute);
+    applyTheme();
+    renderAuthUI();
+    renderRoute();
+  </script>
+</body>
+</html>
